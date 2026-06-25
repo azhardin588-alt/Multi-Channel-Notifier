@@ -1,0 +1,203 @@
+{
+  "name": "Multi-Channel Notifier",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1nCrb5JGfeqBJqzkA6hiwTaGiD3FdFB84PtgD9Spg6HI",
+          "mode": "list",
+          "cachedResultName": "Employees",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nCrb5JGfeqBJqzkA6hiwTaGiD3FdFB84PtgD9Spg6HI/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nCrb5JGfeqBJqzkA6hiwTaGiD3FdFB84PtgD9Spg6HI/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        48
+      ],
+      "id": "d9b5257e-4adb-4935-b9ac-153d89f8f9ac",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "nwOzkpU05MMy3j7y",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0b637e6a-8650-4f54-8885-08150e2c6090",
+              "leftValue": "={{ $json.Priority }}",
+              "rightValue": "High",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -256,
+        48
+      ],
+      "id": "7d66c076-25de-4abe-abf0-cbf9508164b7",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "from": "+14155238886",
+        "to": "+923057179972",
+        "toWhatsapp": true,
+        "message": "={{ $('Google Sheets Trigger').item.json.Name }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.twilio",
+      "typeVersion": 1,
+      "position": [
+        192,
+        -48
+      ],
+      "id": "a48ac270-c636-4df9-842d-b9d2bf5a8acc",
+      "name": "Send an SMS/MMS/WhatsApp message",
+      "credentials": {
+        "twilioApi": {
+          "id": "rrKIuKYBZHTSSb4H",
+          "name": "Twilio account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "azhardin588@gmail.com",
+        "subject": "High Priority Task",
+        "emailType": "text",
+        "message": "={{ $json.Name }}{{ $json.Task }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -32,
+        -48
+      ],
+      "id": "8112625b-9b3c-4193-bb14-fcebdbd505eb",
+      "name": "Send a message",
+      "webhookId": "fd9be784-e0b9-4f55-b8db-3f8ad463ea8f",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "s6gJC9R0HW2iVcH9",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "6839096210",
+        "text": "=Task Assign  {{ $('Google Sheets Trigger').item.json.Name }}{{ $('Google Sheets Trigger').item.json.Task }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -32,
+        144
+      ],
+      "id": "8311c63d-ff8c-4319-a6ed-6db1009391e4",
+      "name": "Send a text message",
+      "webhookId": "fe12e392-dd4a-407f-923d-3663c667207a",
+      "credentials": {
+        "telegramApi": {
+          "id": "gdxhhi3Ss8iPONmm",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Send an SMS/MMS/WhatsApp message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "a0b088bc-14e2-411c-9e85-df0aa2fff0e9",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "863f8213408b9937de767237d2e19052879c5bdc72a533ce4fbfca3dedb665bc"
+  },
+  "id": "beIywmtu8MZYLx7U",
+  "tags": []
+}
